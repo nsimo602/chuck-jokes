@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuck Norris</title>
+    <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+    <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+    <style>
+        #container {
+            display: flex;
+            flex-direction: column;
+            width: 50%;
+            margin: auto;
+            gap: 15px;
+        }
+        
+        .name-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        @media only screen and (max-width: 412px) {
+            body {
+                font-size: 30px;
+            }
+            #container {
+                width: 95%;
+            }
+            .name-inputs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        
+        <div class="name-inputs">
+            <input type="text" id="fname" placeholder="First Name">
+            <input type="text" id="lname" placeholder="Last Name">
+        </div>
+
+        <div id="get">
+            <p>Press the button to get a customized joke!</p>
+            <button id="btn">Get Joke</button>
+        </div>
+
+        <div id="joke">
+            <p id="chuckjoke"></p>
+            <img src="cn.png" id="cn-image">
+        </div>
+
+        <div id="reload">
+            <button id="rel">Reload</button>
+        </div>
+    </div>
+    
+    <script>
+        window.addEventListener("load", start);
+        
+        function start(){
+            let btn = document.getElementById("btn");
+            btn.addEventListener("click", getJoke);
+            
+            document.querySelector("img").style.display = "none";
+            
+            let btn2 = document.getElementById("rel");
+            btn2.style.display = "none";
+            btn2.addEventListener("click", reload);
+        }
+
+        function getJoke(){
+            fetch("https://api.chucknorris.io/jokes/random?category=sport")
+                .then(response => response.json())
+                .then(data => {
+                    displayIt(data);
+                })
+                .catch(error => {
+                    console.error("Error loading joke:", error);
+                    document.getElementById("chuckjoke").textContent = "Error loading joke";
+                });
+        }
+
+        function displayIt(obj){
+            let firstName = document.getElementById("fname").value.trim() || "Chuck";
+            let lastName = document.getElementById("lname").value.trim() || "Norris";
+            let customName = `${firstName} ${lastName}`;
+
+            let jokeText = obj.value;
+
+            jokeText = jokeText.replace(/Chuck Norris/gi, customName);
+
+            document.getElementById("chuckjoke").textContent = jokeText;
+            
+            document.querySelector("img").style.display = "block";
+            document.getElementById("rel").style.display = "block";
+        }
+
+        function reload(){
+            document.getElementById("rel").style.display = "none";
+            document.querySelector("img").style.display = "none";
+            document.getElementById("chuckjoke").textContent = "";
+        }
+    </script>
+</body>
+</html>
